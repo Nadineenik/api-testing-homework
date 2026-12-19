@@ -1,0 +1,52 @@
+name: Mobile Tests (Android)
+
+on:
+  push:
+    branches: [ homework-mobile ]
+  pull_request:
+    branches: [ main ]
+
+jobs:
+  android-tests:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '20'
+
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.11'
+
+      - name: Install Appium
+        run: |
+          npm install -g appium@2
+          appium driver install uiautomator2@4.2.8
+
+      - name: Install Python deps
+        run: pip install appium-pytest-kit pytest
+
+      - name: Run Android emulator and tests
+        uses: reactivecircus/android-emulator-runner@v2
+        with:
+          api-level: 34
+          target: google_apis
+          arch: x86_64
+          profile: pixel_7
+          script: |
+            appium --port 4723 &
+            sleep 5
+            adb wait-for-device
+            adb install -r mobile/apps/yulecraft-debug.apk
+            cd mobile
+            pytest tests/ -v --junitxml=artifacts/junit.xml
+
+      - name: Upload artifacts
+        if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: mobile-test-artifacts
+          path: mobile/artifacts/
+          

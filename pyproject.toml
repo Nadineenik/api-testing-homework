@@ -1,0 +1,6 @@
+[tool.pytest.ini_options]
+markers = [
+    "templates: template gallery tests",
+    "blank: blank card studio tests",
+    "e2e: end-to-end card creation tests",
+]
