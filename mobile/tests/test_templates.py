@@ -1,7 +1,11 @@
 import pytest
+import allure
+import pytest
 
-
-@pytest.mark.templates
+@allure.feature("Мобильное приложение YuleCraft")
+@allure.story("Галерея шаблонов")
+@allure.severity(allure.severity_level.NORMAL)
+@allure.title("Фильтр 'Cozy' скрывает 'Classic Christmas'")
 def test_templates_cozy_filter(home_page):
     templates = home_page.open_templates()
     templates.assert_opened()

@@ -1,45 +1,28 @@
-# import pytest
-# import requests
-# from faker import Faker
-
-# @pytest.fixture(scope="session")
-# def base_url():
-#     return "https://petstore3.swagger.io/api/v3"
-
-# fake = Faker()
-
-# @pytest.fixture
-# def api():
-#     session = requests.Session()
-#     # Добавили User-Agent, чтобы сервер Petstore не блокировал нас ошибкой 403
-#     session.headers.update({
-#         "Content-Type": "application/json", 
-#         "Accept": "application/json",
-#         "User-Agent": "Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/120.0.0.0 Safari/537.36"
-#     })
-#     yield session
-#     session.close()
-
-# # ВАЖНО: Добавили base_url в аргументы фикстуры
-# @pytest.fixture
-# def new_pet(api, base_url): 
-#     """Создаёт питомца и удаляет его после теста."""
-#     pet_data = {
-#         "name": fake.first_name(),
-#         "status": "available",
-#         "photoUrls": ["https://example.com/photo.jpg"],
-#     }
-#     resp = api.post(f"{base_url}/pet", json=pet_data)
-#     assert resp.status_code == 200
-#     pet = resp.json()
-#     yield pet
-    
-#     # И здесь тоже используем base_url
-#     api.delete(f"{base_url}/pet/{pet['id']}")
-
 import pytest
 import requests
 from faker import Faker
+import allure
+import pytest
+
+@pytest.hookimpl(tryfirst=True, hookwrapper=True)
+def pytest_runtest_makereport(item, call):
+    outcome = yield
+    rep = outcome.get_result()
+    setattr(item, "rep_" + rep.when, rep)
+
+@pytest.fixture(autouse=True)
+def attach_screenshot_on_failure(driver, request):
+    yield
+    rep = getattr(request.node, "rep_call", None)
+    if rep and rep.failed:
+        try:
+            allure.attach(
+                driver.get_screenshot_as_png(),
+                name="screenshot_on_failure",
+                attachment_type=allure.attachment_type.PNG,
+            )
+        except Exception:
+            pass
 
 @pytest.fixture(scope="session")
 def base_url():

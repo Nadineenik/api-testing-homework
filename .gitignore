@@ -8,3 +8,10 @@ hw5-java-autotests/chromedriver.exe
 # Python
 __pycache__/
 .pytest_cache/
+__pycache__/
+.pytest_cache/
+artifacts/
+allure-results/
+allure-report/
+htmlcov/
+.coverage

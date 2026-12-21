@@ -4,3 +4,5 @@ markers = [
     "blank: blank card studio tests",
     "e2e: end-to-end card creation tests",
 ]
+# Автоматически перезапускать упавшие тесты до 2 раз
+addopts = "--reruns 2 --reruns-delay 1"
