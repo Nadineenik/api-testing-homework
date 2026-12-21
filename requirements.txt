@@ -6,3 +6,7 @@ pact-python
 fastapi
 uvicorn
 python-multipart
+playwright
+allure-pytest
+pytest-cov
+pytest-rerunfailures

@@ -1,3 +1,10 @@
+import allure
+import pytest
+
+@allure.feature("API Petstore")
+@allure.story("Позитивные сценарии")
+@allure.severity(allure.severity_level.CRITICAL)
+@allure.title("Создание питомца возвращает 200")
 def test_create_pet_returns_200(new_pet):
     # Убрали api, так как здесь мы не делаем запросов, 
     # а просто проверяем данные, которые вернула фикстура new_pet

@@ -1,0 +1,58 @@
+name: Mobile Tests (Android)
+
+on:
+  workflow_dispatch:
+  schedule:
+    - cron: '0 2 * * *' # каждый день в 2 часа ночи
+
+jobs:
+  android-tests:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '20'
+
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.11'
+
+      - name: Install Appium
+        run: |
+          npm install -g appium@2
+          appium driver install uiautomator2@4.2.8
+
+      - name: Install Python deps
+        run: pip install -r requirements.txt appium-pytest-kit allure-pytest pytest-rerunfailures
+
+      - name: Run Android emulator and tests
+        uses: reactivecircus/android-emulator-runner@v2
+        with:
+          api-level: 34
+          target: google_apis
+          arch: x86_64
+          profile: pixel_7
+          script: |
+            appium --port 4723 &
+            sleep 5
+            adb wait-for-device
+            adb install -r mobile/apps/yulecraft-debug.apk
+            cd mobile
+            pytest tests/ -v --alluredir=allure-results --reruns 2
+
+      - name: Generate Allure Report
+        if: always()
+        run: |
+          cd mobile
+          npm install -g allure-commandline
+          allure generate allure-results --clean -o allure-report
+
+      - name: Upload Allure Report
+        if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: allure-report-mobile
+          path: mobile/allure-report/
+          
